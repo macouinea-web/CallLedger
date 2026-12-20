@@ -1,0 +1,43 @@
+# Call Ledger · weekly booking reports for n8n
+
+One customer called about a leaking roof. They booked. The phone system sent the booking twice, then delivered an older message saying the job was still open. Should the owner call them again?
+
+**No.** This workflow keeps the latest version of each call per location. It sends ambiguous outcomes to a review list. Run it with nine fictional events, two locations and no account connections.
+
+![Local example for East with two bookings, one open job and one record to check](example.png)
+
+## Check the numbers
+
+| Location | Booked | Open | Excluded | Verify | Booking rate |
+|---|---:|---:|---:|---:|---:|
+| East | 2 | 1 | 1 | 1 | 67% |
+| West | 0 | 1 | 0 | 0 | 0% |
+
+Rate = booked ÷ (booked + open), rounded to the nearest percent. An empty denominator returns null. The two calls numbered 042 belong to different locations. East 044 needs a follow-up. East 045 needs a result check.
+
+## Try it
+
+1. Download [Weekly-report.json](Weekly-report.json) using the raw download button. Inspect the four nodes before importing into a blank n8n workflow.
+2. Execute manually. Open **Weekly owner reports** and compare its output with [expected.json](expected.json). The illustration above shows the same sample in a separate local viewer.
+3. To test without n8n, download the JSON files and [check.cjs](check.cjs) into one directory and run `node check.cjs` using Node 24. The script runs the included code locally. No dependencies or service keys are needed.
+
+The sample was executed in n8n 2.50.16. The separate Node checks exercise reordered messages, duplicates, conflicting revisions and empty denominators. AI-assisted development. No live phone calls, customer data or CRM credentials were used.
+
+## Adapt the input
+
+Feed one complete, prefiltered reporting week to the third node in a single batch. Map each item to these fields.
+
+| Field | Input |
+|---|---|
+| site, id | Stable nonempty strings for the location and call. Preserve leading zeros. |
+| rev | Positive integer that increases for each update to the same call. Arrival order is unreliable. |
+| job, reason | Short non-sensitive labels. Keep personal details out of the report. |
+| outcome | Booked, Open or Excluded. Other values go to review. |
+
+Conflicting details at the same latest revision require review. A newer revision resolves that conflict. Counted units are calls, not unique customers. The workflow has no scheduler, storage across runs, phone integration or outbound messages. Set your own week boundary and check execution retention before using private data.
+
+## Need a different call export?
+
+[Request a mapping estimate](https://github.com/macouinea-web/CallLedger/issues/new?title=Mapping%20request&body=Source%20platform%3A%20%0AField%20names%20only%3A%20%0ADesired%20output%3A%20%0A%0APublic%20thread.%20No%20customer%20data%2C%20credentials%20or%20contact%20details.)
+
+An indicative **USD 95** pilot covers one export schema, a field map, an adapted workflow and a checked example with synthetic records. Timing and scope are agreed in writing before work starts. Live deployment and account connections are separate. An issue is a public inquiry and creates no order. **Never post recordings, actual call IDs, contact details, tokens or customer files.**

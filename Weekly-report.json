@@ -1,0 +1,96 @@
+{
+  "id": "DemoWeeklyCalls1",
+  "name": "Weekly calls - one synthetic week",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2e305d9f-3f51-44a0-87cc-e1467653e6e8",
+      "name": "Manual test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    \"json\": {\n      \"site\": \"East\",\n      \"id\": \"041\",\n      \"rev\": 1,\n      \"job\": \"Roof leak\",\n      \"outcome\": \"Open\",\n      \"reason\": \"Needs estimate\"\n    }\n  },\n  {\n    \"json\": {\n      \"site\": \"East\",\n      \"id\": \"042\",\n      \"rev\": 1,\n      \"job\": \"Heat pump\",\n      \"outcome\": \"Booked\",\n      \"reason\": \"\"\n    }\n  },\n  {\n    \"json\": {\n      \"site\": \"East\",\n      \"id\": \"043\",\n      \"rev\": 1,\n      \"job\": \"Sales pitch\",\n      \"outcome\": \"Excluded\",\n      \"reason\": \"Vendor\"\n    }\n  },\n  {\n    \"json\": {\n      \"site\": \"East\",\n      \"id\": \"044\",\n      \"rev\": 1,\n      \"job\": \"Water heater\",\n      \"outcome\": \"Open\",\n      \"reason\": \"No available slot\"\n    }\n  },\n  {\n    \"json\": {\n      \"site\": \"East\",\n      \"id\": \"041\",\n      \"rev\": 2,\n      \"job\": \"Roof leak\",\n      \"outcome\": \"Booked\",\n      \"reason\": \"\"\n    }\n  },\n  {\n    \"json\": {\n      \"site\": \"East\",\n      \"id\": \"041\",\n      \"rev\": 2,\n      \"job\": \"Roof leak\",\n      \"outcome\": \"Booked\",\n      \"reason\": \"\"\n    }\n  },\n  {\n    \"json\": {\n      \"site\": \"East\",\n      \"id\": \"041\",\n      \"rev\": 1,\n      \"job\": \"Roof leak\",\n      \"outcome\": \"Open\",\n      \"reason\": \"Needs estimate\"\n    }\n  },\n  {\n    \"json\": {\n      \"site\": \"West\",\n      \"id\": \"042\",\n      \"rev\": 1,\n      \"job\": \"Drain\",\n      \"outcome\": \"Open\",\n      \"reason\": \"No callback\"\n    }\n  },\n  {\n    \"json\": {\n      \"site\": \"East\",\n      \"id\": \"045\",\n      \"rev\": 1,\n      \"job\": \"AC repair\",\n      \"outcome\": \"Unknown\",\n      \"reason\": \"Missing result\"\n    }\n  }\n]"
+      },
+      "id": "193895a0-5116-4acf-862c-7633ff4a9b27",
+      "name": "Nine synthetic events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        270,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return (function($input){\n const groups=new Map();\n for (const {json:r} of $input.all()){\n  if(!r.site||!r.id||!Number.isSafeInteger(r.rev)||r.rev<1)throw Error(\"Invalid event key or revision\");\n  const key=JSON.stringify([r.site,r.id]);\n  const prev=groups.get(key);\n  if(!prev||r.rev>prev.rev)groups.set(key,{...r});\n  else if(r.rev===prev.rev&&['job','outcome','reason'].some(k=>prev[k]!==r[k])){\n    groups.set(key,{site:r.site,id:r.id,rev:r.rev,job:'Review',outcome:'Unknown',reason:'Conflicting records'});\n  }\n }\n return [...groups.values()].sort((a,b)=>a.site.localeCompare(b.site)||a.id.localeCompare(b.id)).map(json=>({json}));\n})($input)"
+      },
+      "id": "8d7dd891-5f76-4dcd-a644-31f91edb74cb",
+      "name": "Latest revision per location and call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return (function($input){\n const sites=new Map();\n for(const {json:r} of $input.all()){\n  if(!sites.has(r.site))sites.set(r.site,{site:r.site,booked:0,open:0,excluded:0,review:0,actions:[]});\n  const s=sites.get(r.site);\n  if(r.outcome==='Booked')s.booked++;\n  else if(r.outcome==='Excluded')s.excluded++;\n  else {\n   const open=r.outcome==='Open';\n   if(open)s.open++; else s.review++;\n   s.actions.push({id:r.id,action:open?'Follow up':'Verify',reason:r.reason||'Unclassified'});\n  }\n }\n return [...sites.values()].map(s=>({json:{...s,bookingPercent:s.booked+s.open?Math.round(100*s.booked/(s.booked+s.open)):null}}));\n})($input)"
+      },
+      "id": "0ce35ee0-2955-40fd-b116-1d0298b77718",
+      "name": "Weekly owner reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        810,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual test": {
+      "main": [
+        [
+          {
+            "node": "Nine synthetic events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nine synthetic events": {
+      "main": [
+        [
+          {
+            "node": "Latest revision per location and call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Latest revision per location and call": {
+      "main": [
+        [
+          {
+            "node": "Weekly owner reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "versionId": "273f7f16-58d7-480a-8ed6-2bffade86b23"
+}

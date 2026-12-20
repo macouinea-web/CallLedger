@@ -1,0 +1,37 @@
+[
+  {
+    "site": "East",
+    "booked": 2,
+    "open": 1,
+    "excluded": 1,
+    "review": 1,
+    "actions": [
+      {
+        "id": "044",
+        "action": "Follow up",
+        "reason": "No available slot"
+      },
+      {
+        "id": "045",
+        "action": "Verify",
+        "reason": "Missing result"
+      }
+    ],
+    "bookingPercent": 67
+  },
+  {
+    "site": "West",
+    "booked": 0,
+    "open": 1,
+    "excluded": 0,
+    "review": 0,
+    "actions": [
+      {
+        "id": "042",
+        "action": "Follow up",
+        "reason": "No callback"
+      }
+    ],
+    "bookingPercent": 0
+  }
+]
