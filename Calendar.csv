@@ -1,0 +1,9 @@
+site,id,appointment,state
+East,041,A-106,Confirmed
+East,041,A-106,Confirmed
+East,044,A-107,Confirmed
+East,048,A-108,Cancelled
+West,046,B-220,Confirmed
+West,046,B-221,Confirmed
+West,047,B-222,Confirmed
+West,050,B-223,Confirmed
