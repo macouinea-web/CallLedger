@@ -1,0 +1,10 @@
+site,id,rev,job,outcome,reason
+East,041,1,Roof leak,Open,Needs estimate
+East,042,1,Heat pump,Booked,
+East,043,1,Sales pitch,Excluded,Vendor
+East,044,1,Water heater,Open,No available slot
+East,041,2,Roof leak,Booked,
+East,041,2,Roof leak,Booked,
+East,041,1,Roof leak,Open,Needs estimate
+West,042,1,Drain,Open,No callback
+East,045,1,AC repair,Unknown,Missing result
