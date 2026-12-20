@@ -15,7 +15,13 @@ One customer called about a leaking roof. They booked. The phone system sent the
 
 Rate = booked ÷ (booked + open), rounded to the nearest percent. An empty denominator returns null. The two calls numbered 042 belong to different locations. East 044 needs a follow-up. East 045 needs a result check.
 
-## Try it
+## Try a CSV export
+
+[CallLedger-CSV.json](CallLedger-CSV.json) is the six-step version with an HTTP download, a CSV reader and input validation. Import it into a new workflow, review the nodes and run manually. It sends one GET request to GitHub for [calls.csv](calls.csv), a fictional export. The sample has no real contacts. Open **Weekly owner reports** and compare both locations with the table above. The sample was tested using n8n 2.50.16.
+
+For private files replace the download node with a trusted internal binary source. Never upload your own records to this repository. Keep identifiers as text and supply one week at a time. Scheduling and storage are outside this example.
+
+## Try it offline
 
 1. Download [Weekly-report.json](Weekly-report.json) using the raw download button. Inspect the four nodes before importing into a blank n8n workflow.
 2. Execute manually. Open **Weekly owner reports** and compare its output with [expected.json](expected.json). The illustration above shows the same sample in a separate local viewer.
@@ -25,7 +31,7 @@ The sample was executed in n8n 2.50.16. The separate Node checks exercise reorde
 
 ## Adapt the input
 
-Feed one complete, prefiltered reporting week to the third node in a single batch. Map each item to these fields.
+Feed one complete, prefiltered reporting week to the reconciliation node in a single batch. Map each item to these fields.
 
 | Field | Input |
 |---|---|
@@ -41,3 +47,4 @@ Conflicting details at the same latest revision require review. A newer revision
 [Request a mapping estimate](https://github.com/macouinea-web/CallLedger/issues/new?title=Mapping%20request&body=Source%20platform%3A%20%0AField%20names%20only%3A%20%0ADesired%20output%3A%20%0A%0APublic%20thread.%20No%20customer%20data%2C%20credentials%20or%20contact%20details.)
 
 An indicative **USD 95** pilot covers one export schema, a field map, an adapted workflow and a checked example with synthetic records. Timing and scope are agreed in writing before work starts. Live deployment and account connections are separate. An issue is a public inquiry and creates no order. **Never post recordings, actual call IDs, contact details, tokens or customer files.**
+

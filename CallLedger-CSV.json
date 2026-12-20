@@ -1,0 +1,172 @@
+{
+  "id": "CallLedgerCSV001",
+  "name": "CallLedger - reconcile call revisions from a weekly CSV",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "752e5cd3-f73b-41bb-b932-2159a909a657",
+      "name": "Manual test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        330
+      ]
+    },
+    {
+      "id": "fb82b742-3290-4b6e-9428-6d3aa3139d45",
+      "name": "Download public sample CSV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/macouinea-web/CallLedger/main/calls.csv",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "position": [
+        260,
+        330
+      ]
+    },
+    {
+      "id": "e41c12c3-df1d-4e3b-a833-622ddf997c97",
+      "name": "Read CSV as text fields",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "headerRow": true,
+          "delimiter": ","
+        }
+      },
+      "position": [
+        520,
+        330
+      ]
+    },
+    {
+      "id": "072cc683-b27e-42cd-a9de-4497be3a52ab",
+      "name": "Check identifiers and revisions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all().map(({json:r})=>{\n  if(typeof r.site!=='string'||typeof r.id!=='string'||!r.site.trim()||!r.id.trim()||!(/^[1-9][0-9]*$/).test(String(r.rev)))throw Error('Require location and call ID as text, plus a positive revision');\n  return {json:{site:r.site.trim(),id:r.id.trim(),rev:Number(r.rev),job:r.job??'',outcome:r.outcome??'',reason:r.reason??''}};\n});"
+      },
+      "position": [
+        780,
+        330
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return (function($input){\n const groups=new Map();\n for (const {json:r} of $input.all()){\n  if(!r.site||!r.id||!Number.isSafeInteger(r.rev)||r.rev<1)throw Error(\"Invalid event key or revision\");\n  const key=JSON.stringify([r.site,r.id]);\n  const prev=groups.get(key);\n  if(!prev||r.rev>prev.rev)groups.set(key,{...r});\n  else if(r.rev===prev.rev&&['job','outcome','reason'].some(k=>prev[k]!==r[k])){\n    groups.set(key,{site:r.site,id:r.id,rev:r.rev,job:'Review',outcome:'Unknown',reason:'Conflicting records'});\n  }\n }\n return [...groups.values()].sort((a,b)=>a.site.localeCompare(b.site)||a.id.localeCompare(b.id)).map(json=>({json}));\n})($input)"
+      },
+      "id": "4fa95d2a-4f57-4f15-b479-05a8ad9dfcb6",
+      "name": "Latest revision per location and call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        330
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return (function($input){\n const sites=new Map();\n for(const {json:r} of $input.all()){\n  if(!sites.has(r.site))sites.set(r.site,{site:r.site,booked:0,open:0,excluded:0,review:0,actions:[]});\n  const s=sites.get(r.site);\n  if(r.outcome==='Booked')s.booked++;\n  else if(r.outcome==='Excluded')s.excluded++;\n  else {\n   const open=r.outcome==='Open';\n   if(open)s.open++; else s.review++;\n   s.actions.push({id:r.id,action:open?'Follow up':'Verify',reason:r.reason||'Unclassified'});\n  }\n }\n return [...sites.values()].map(s=>({json:{...s,bookingPercent:s.booked+s.open?Math.round(100*s.booked/(s.booked+s.open)):null}}));\n})($input)"
+      },
+      "id": "a330b368-a520-4195-af25-f1766fed5f91",
+      "name": "Weekly owner reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        330
+      ]
+    },
+    {
+      "id": "984beb1b-e5bb-42b1-bcf4-83914c562bff",
+      "name": "Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "width": 1450,
+        "height": 235,
+        "color": 5,
+        "content": "## One week of calls → one report per location\nRun manually. The only network request downloads a fictional CSV from the public CallLedger repository on GitHub. No credentials needed. Inspect the last node for both site reports.\n\n**Input:** site, id (text), rev (positive integer), job, outcome, reason. Use one complete reporting week. For private data replace the download with a trusted internal file source. Never publish a private export.\n\n**Check:** East 2 booked / 1 open / 1 excluded / 1 review. West 1 open. Rate = booked / (booked + open). The latest revision wins. Conflicts at the same revision go to review."
+      },
+      "position": [
+        -40,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual test": {
+      "main": [
+        [
+          {
+            "node": "Download public sample CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download public sample CSV": {
+      "main": [
+        [
+          {
+            "node": "Read CSV as text fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CSV as text fields": {
+      "main": [
+        [
+          {
+            "node": "Check identifiers and revisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check identifiers and revisions": {
+      "main": [
+        [
+          {
+            "node": "Latest revision per location and call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Latest revision per location and call": {
+      "main": [
+        [
+          {
+            "node": "Weekly owner reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "versionId": "ea763a09-350e-410f-8e86-531a723082cf"
+}
