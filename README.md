@@ -1,5 +1,11 @@
 # Call Ledger · weekly booking reports for n8n
 
+**Need a report without setting up n8n?** [Preview the PDF](East.pdf) · [See the full screen](desk.png) · [Get Call Ledger Desk for CHF 19](https://macouinea.gumroad.com/l/call-ledger-desk?utm_source=github&utm_medium=readme&utm_campaign=desk_launch)
+
+Desk is our optional offline app for Chrome and Edge. Its [separate sample CSV](Example.csv) has 14 updates for 9 calls. Filter East to see why 044 and 048 remain open while 041 is booked. Map your own headers and status labels, then export a follow-up CSV or print a client PDF. Requires location, call ID, positive revision and outcome. One file per period, up to 20,000 updates and 5 MB. Built with AI assistance.
+
+## Free n8n workflow
+
 One customer called about a leaking roof. They booked. The phone system sent the booking twice, then delivered an older message saying the job was still open. Should the owner call them again?
 
 **No.** This workflow keeps the latest version of each call per location. It sends ambiguous outcomes to a review list. Run it with nine fictional events, two locations and no account connections.
