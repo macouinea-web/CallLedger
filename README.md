@@ -44,7 +44,7 @@ Conflicting details at the same latest revision require review. A newer revision
 
 ## Need a different call export?
 
-[Request a mapping estimate](https://github.com/macouinea-web/CallLedger/issues/new?title=Mapping%20request&body=Source%20platform%3A%20%0AField%20names%20only%3A%20%0ADesired%20output%3A%20%0A%0APublic%20thread.%20No%20customer%20data%2C%20credentials%20or%20contact%20details.)
+[Request a private estimate · Demander un devis](https://docs.google.com/forms/d/e/1FAIpQLSeHPK9e9x90w0DXPV5r4Rs6PxlWtelJrTZ-rwm3_yTf-tQsVA/viewform?usp=header) · Select **CallLedger mapping · USD 95**. Only your email and service choice are required. No files, GitHub account or payment needed.
 
-An indicative **USD 95** pilot covers one export schema, a field map, an adapted workflow and a checked example with synthetic records. Timing and scope are agreed in writing before work starts. Live deployment and account connections are separate. An issue is a public inquiry and creates no order. **Never post recordings, actual call IDs, contact details, tokens or customer files.**
+An indicative **USD 95** pilot covers one export schema, a field map, an adapted workflow and a checked example with synthetic records. Timing and scope are agreed in writing before work starts. Live deployment and account connections are separate. A quote request creates no order. **Never post recordings, actual call IDs, contact details, tokens or customer files.**
 
