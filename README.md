@@ -1,5 +1,9 @@
 # Call Ledger · weekly booking reports for n8n
 
+**A call is marked booked. Is there a matching appointment?** In this [fictional report](Calendar-East.pdf), East 042 has no matching slot. East 044 looks open but already has a confirmed appointment. Check the [call file](Example.csv) against the [calendar export](Calendar.csv) yourself. Repeated appointment A-106 counts once. [See all five checks](calendar-screen.png).
+
+The optional desktop app below adds this comparison in version 1.1. It requires matching location and call IDs, plus a stable appointment ID and a final Confirmed or Cancelled state. It cannot verify who attended or whether a time was correct. The free n8n workflow below processes calls only.
+
 [Watch the 39-second walkthrough](https://youtu.be/6v8kWVwWjyw) · [Convert a Retell v3 snapshot locally for free](Retell.md)
 
 **Need a report without setting up n8n?** [Preview the PDF](East.pdf) · [See the full screen](desk.png) · [Get Call Ledger Desk for CHF 19](https://macouinea.gumroad.com/l/call-ledger-desk?utm_source=github&utm_medium=readme&utm_campaign=desk_launch)
